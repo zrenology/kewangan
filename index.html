@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kewangan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#eef0f6">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<script>
+  /* ============================================================
+     TAMPAL URL WEB APP GAS AWAK (yang berakhir dengan /exec)
+     di antara tanda petikan di bawah:
+     ============================================================ */
+  const GAS_URL = 'TAMPAL_URL_EXEC_DI_SINI';
+
+  // Bila dibuka sebagai app yang sudah dipasang, terus buka app GAS.
+  const isApp = matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).get('source') === 'app';
+  if (isApp && GAS_URL.startsWith('https://')) location.replace(GAS_URL);
+</script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:16px/1.5 Outfit,system-ui,sans-serif;color:#0e1016;display:grid;place-items:center;padding:24px;
+    background:radial-gradient(120% 80% at 100% 0%,#c6d0ea 0%,transparent 55%),linear-gradient(170deg,#eef0f6,#dde3f1)}
+  .card{width:100%;max-width:380px;text-align:center;background:rgba(255,255,255,.72);border:1px solid #fff;border-radius:32px;padding:32px 24px;box-shadow:0 18px 40px -18px rgba(52,66,110,.3)}
+  img{width:96px;height:96px;border-radius:24px}
+  h1{font-size:28px;margin:14px 0 4px;letter-spacing:-.02em}
+  p{color:#6c7287;margin:0 0 22px}
+  .btn{display:block;width:100%;height:52px;line-height:52px;border-radius:999px;border:0;font:600 16px Outfit,sans-serif;text-decoration:none;cursor:pointer;margin-top:10px}
+  .pri{background:#0e1016;color:#fff}
+  .sec{background:#fff;color:#0e1016;border:1px solid rgba(120,132,170,.25)}
+  .note{font-size:13px;margin-top:18px}
+  .warn{color:#e5484d}
+  [hidden]{display:none!important}
+</style>
+</head><body>
+<div class="card">
+  <img src="icon-512.png" alt="">
+  <h1>Kewangan Peribadi</h1>
+  <p id="msg">Rekod perbelanjaan dan pendapatan harian.</p>
+  <button class="btn pri" id="install" hidden>Pasang app</button>
+  <a class="btn sec" id="open" href="#">Buka app</a>
+  <p class="note" id="hint">Untuk pasang: tekan ⋮ di Chrome, kemudian pilih <b>Install app</b>.</p>
+</div>
+<script>
+  if (!GAS_URL.startsWith('https://')) {
+    document.getElementById('msg').innerHTML = '<span class="warn">URL app belum ditetapkan. Edit index.html dan tampal URL /exec awak.</span>';
+  }
+  document.getElementById('open').href = GAS_URL.startsWith('https://') ? GAS_URL : '#';
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  let deferred = null;
+  const btn = document.getElementById('install');
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferred = e; btn.hidden = false;
+    document.getElementById('hint').textContent = 'Tekan "Pasang app" untuk letak ikon di skrin utama.';
+  });
+  btn.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice;
+    deferred = null; btn.hidden = true;
+  });
+  addEventListener('appinstalled', () => {
+    document.getElementById('hint').textContent = 'Siap! Buka app "Kewangan" dari skrin utama.';
+  });
+</script>
+</body></html>
